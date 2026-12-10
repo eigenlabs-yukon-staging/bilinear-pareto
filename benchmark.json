@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "name": "bilinear-pareto",
+  "tracks": [
+    {
+      "name": "mm333",
+      "description": "Bilinear complexity of 3x3 matrix multiplication. Submit a bilinear algorithm that multiplies two 3x3 matrices, and place a point on a two-dimensional Pareto frontier: fewer multiplications (the rank of the decomposition) and/or fewer additions. The schoolbook anchor is (27 mults, 18 adds); Strassen-style and Laderman-style algorithms trade multiplications for additions. Coefficients are restricted to {-1, 0, 1}.",
+      "category": "algebraic-complexity",
+      "mode": "pareto",
+      "promotionMode": "manual",
+      "direction": "-",
+      "objectives": [
+        {
+          "name": "mults",
+          "direction": "-"
+        },
+        {
+          "name": "adds",
+          "direction": "-"
+        }
+      ],
+      "paretoPolicies": {
+        "scoring": {},
+        "validity": {}
+      },
+      "editablePaths": [
+        "submission"
+      ],
+      "setupCommand": [
+        "llm-verifier",
+        "intake",
+        "--root",
+        ".",
+        "--out",
+        ".yukon/work/intake.json"
+      ],
+      "benchmarkCommand": [
+        "llm-verifier",
+        "finalize",
+        "--intake",
+        ".yukon/work/intake.json",
+        "--initial",
+        ".yukon/work/initial.json",
+        "--initial-review",
+        ".yukon/work/review.json",
+        "--score",
+        ".yukon/score.json",
+        "--dossier",
+        ".yukon/dossier.json"
+      ],
+      "scorePath": ".yukon/score.json",
+      "maxSubmissionBytes": 262144,
+      "runner": {
+        "provider": "github-actions",
+        "workflow": "benchmark.yml",
+        "scoreArtifactName": "benchmark-score",
+        "maxConcurrentWorkflows": 2,
+        "artifactArchive": {
+          "prefixes": [
+            "llmv-",
+            "verifier-"
+          ]
+        }
+      },
+      "submissionAdmission": {
+        "version": 1,
+        "submissionReferencesEnabled": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "dims": [3, 3, 3],
+  "reference_mults": 27,
+  "reference_adds": 18,
+  "note": "Pinned matrix-multiplication shape <n,m,p> = <3,3,3>: multiply a 3x3 matrix A by a 3x3 matrix B. The schoolbook algorithm is 27 multiplications and 18 additions; it is the baseline anchor. Coefficients in a submitted bilinear decomposition are restricted to {-1,0,1}."
+}

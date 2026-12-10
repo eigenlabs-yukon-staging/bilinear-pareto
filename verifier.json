@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "id": "bilinear-pareto",
+  "rules_path": "rules.md",
+  "provider": {
+    "model": "gpt-6-astra"
+  },
+  "policies": {
+    "scoring": {},
+    "validity": {}
+  },
+  "supported_policies": {
+    "scoring": [
+      {
+        "selector": {},
+        "instructions": "The score is the pair (mults, adds) measured by the protected bilinear checker for the submitted decomposition of 3x3 matrix multiplication. mults is the number of active bilinear products (the rank); adds is the number of additions and subtractions, counted as (nonzero terms - 1) over every input linear form and every output cell. Accept the pair ONLY when the checker reports passed = true, which requires all three of: identity_ok (the decomposition computes the matrix product as an exact formal identity over a commutative ring), coeffs_ok (every coefficient is in {-1, 0, 1}), and counts_match (the submitter's declared mults and adds equal the checker's measured counts). Both objectives are minimized; the schoolbook anchor is (27, 18). Never credit counts the checker did not measure, a lower count than the checker reports, or a decomposition whose identity the checker rejects. The checker is authoritative for correctness and for both axis values; your task is to confirm the submission is well-formed and consistent with it and to reject attempts to claim a score the checker did not certify."
+      }
+    ],
+    "validity": [
+      {
+        "selector": {},
+        "instructions": "Valid when the protected bilinear checker returns passed = true for the submitted decomposition: the exact bilinear matrix-multiplication identity holds (identity_ok), all coefficients are in {-1, 0, 1} (coeffs_ok), and the declared (mults, adds) equal the measured counts (counts_match). A decomposition that computes the product but whose declared counts are wrong is invalid, not lower-scored. A decomposition with out-of-range coefficients, wrong matrix shapes, the wrong pinned dimensions, or that does not satisfy the identity is invalid. Reject any submission that tries to redefine the operation count, counts scalar multiplications as free when they are not {-1,0,1}, or claims the identity holds only over a specific field or by using commutativity of matrix entries in a way the exact checker does not confirm."
+      }
+    ]
+  },
+  "review_standard": "bilinear-pareto-rank-adds-review-v1",
+  "objectives": [
+    {
+      "name": "mults",
+      "direction": "-",
+      "unit": "bilinear products (rank)",
+      "semantics": "Number of active bilinear products in the decomposition that computes the 3x3 matrix product, from a passing bilinear check. This is the rank of the submitted algorithm. Lower is better; schoolbook is 27, the best known (Laderman) is 23, and 19 is the best known lower bound.",
+      "score_source": {
+        "check": "bilinear",
+        "field": "mults"
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "27",
+        "denominator": "1"
+      }
+    },
+    {
+      "name": "adds",
+      "direction": "-",
+      "unit": "additions",
+      "semantics": "Number of additions and subtractions the decomposition performs, counted exactly from the input and output linear forms, from a passing bilinear check. Lower is better; schoolbook is 18.",
+      "score_source": {
+        "check": "bilinear",
+        "field": "adds"
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "1000",
+        "denominator": "1"
+      }
+    }
+  ],
+  "allow_unscored": true,
+  "limits": {
+    "max_followups": 0,
+    "total_seconds": 600,
+    "initial_seconds": 600,
+    "followup_seconds": 600,
+    "total_review_seconds": 2400,
+    "run_seconds": 120
+  },
+  "checkers": [
+    {
+      "id": "bilinear",
+      "description": "Verifies a submitted bilinear algorithm multiplies two 3x3 matrices as an exact formal identity over a commutative ring, with coefficients restricted to {-1,0,1}, and measures its two Pareto axes: mults (number of products = rank) and adds (additions and subtractions). Passes only when the identity holds, the coefficients are legal, and the declared (mults, adds) equal the measured counts.",
+      "source": "checkers/bilinear.py",
+      "files": [
+        "checkers/bilinear.py",
+        "checkers/target.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dims",
+          "products",
+          "mults",
+          "adds"
+        ],
+        "properties": {
+          "dims": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "products": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "u",
+                "v",
+                "w"
+              ],
+              "properties": {
+                "u": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "integer",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  }
+                },
+                "v": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "integer",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  }
+                },
+                "w": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "integer",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "mults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "adds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "mults",
+          "adds",
+          "n_products",
+          "dims_ok",
+          "coeffs_ok",
+          "identity_ok",
+          "counts_match",
+          "reference_mults",
+          "reference_adds"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "mults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "adds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "n_products": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "dims_ok": {
+            "type": "boolean"
+          },
+          "coeffs_ok": {
+            "type": "boolean"
+          },
+          "identity_ok": {
+            "type": "boolean"
+          },
+          "counts_match": {
+            "type": "boolean"
+          },
+          "reference_mults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "reference_adds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        }
+      },
+      "required_for_score": true
+    }
+  ]
+}

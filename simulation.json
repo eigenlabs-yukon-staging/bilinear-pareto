@@ -1,0 +1,32 @@
+{
+  "initial_results": [
+    {
+      "passed": true,
+      "mults": 27,
+      "adds": 18,
+      "n_products": 27,
+      "dims_ok": true,
+      "coeffs_ok": true,
+      "identity_ok": true,
+      "counts_match": true,
+      "reference_mults": 27,
+      "reference_adds": 18
+    }
+  ],
+  "initial_decision": {
+    "kind": "judgment",
+    "requests": [],
+    "judgment": {
+      "valid": true,
+      "scores": null,
+      "reason": "The submitted decomposition is the schoolbook algorithm for 3x3 matrix multiplication. The protected bilinear checker reports passed = true: the exact bilinear identity holds (identity_ok), all coefficients are in {-1,0,1} (coeffs_ok), and the declared counts equal the measured counts (counts_match), mults = 27 and adds = 18. This is the brute-force anchor of the two-axis frontier; no improvement over schoolbook is claimed.",
+      "evidence_refs": [
+        "run:initial:0",
+        "source:proof.md"
+      ],
+      "review_standard": "bilinear-pareto-rank-adds-review-v1"
+    }
+  },
+  "followup_results": [],
+  "final_decision": null
+}
